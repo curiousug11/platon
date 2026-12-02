@@ -1,0 +1,33 @@
+{
+  "platon_version": "7.0",
+  "jax_version": "0.12.1",
+  "python": "3.13.18",
+  "device": "cpu:0",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "n_cpus": 4,
+  "n_spectra": 100,
+  "n_rejected_draws": 0,
+  "n_wavelengths": 100213,
+  "wavelength_range_um": [
+    0.19999999999999998,
+    29.998941196114405
+  ],
+  "seed": 42,
+  "one_time_s": {
+    "import": 0.92,
+    "construct_calculator": 8.076,
+    "first_call_incl_jit": 4.908,
+    "jit_overhead_est": 4.247
+  },
+  "per_spectrum_ms": {
+    "mean": 667.94,
+    "median": 661.84,
+    "std": 49.72,
+    "min": 576.76,
+    "p95": 747.8,
+    "max": 885.76
+  },
+  "total_loop_s": 66.794,
+  "throughput_spectra_per_s": 1.5,
+  "peak_rss_gb": 9.39
+}

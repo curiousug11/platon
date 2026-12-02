@@ -1,0 +1,63 @@
+# PLATON transmission-spectrum benchmark
+
+`benchmark_transmission.py` computes 100 transmission spectra with randomly
+drawn parameters and times each one. One-time costs (import, calculator setup,
+first call with JIT compilation) are reported separately from the steady-state
+time per spectrum.
+
+```bash
+JAX_PLATFORMS=cpu python3 benchmark_transmission.py --n 100 --seed 42
+python3 benchmark_transmission.py --plot-only   # redraw figure from results/
+```
+
+## Setup
+
+- PLATON 7.0, JAX 0.12.1, Python 3.13, CPU only (no GPU)
+- 4-core Intel Xeon @ 2.10 GHz, 15 GB RAM
+- Native resolution: 100,213 wavelengths, 0.2–30 µm (no binning)
+- Isothermal profiles; parameters drawn uniformly (seed 42):
+
+| Parameter | Range |
+|---|---|
+| Temperature | 600–2500 K |
+| log Z (solar units) | −1 to 2 |
+| C/O | 0.2–1.2 |
+| Stellar radius | 0.6–1.4 R☉ |
+| Planet mass | 0.3–3.0 M_J |
+| Planet radius (at 1 bar) | 0.9–1.6 R_J |
+| Cloud-top pressure | 10²–10⁵ Pa for half the draws, cloud-free otherwise (53 clear / 47 cloudy) |
+
+## Results
+
+| Per spectrum (steady state) | ms |
+|---|---|
+| Median | 662 |
+| Mean ± std | 668 ± 50 |
+| Min / p95 / max | 577 / 748 / 886 |
+
+- 100 spectra in 66.8 s, so **1.5 spectra/s**
+- No draws rejected (none hit an unbound atmosphere)
+- Peak memory: 9.4 GB RSS
+
+| One-time cost | s |
+|---|---|
+| `import platon` | 0.9 |
+| `TransitDepthCalculator()`, data in OS page cache | 8.1 |
+| `TransitDepthCalculator()`, cold disk (first run after install) | ~198 |
+| First `compute_depths` call (JIT compile + run) | 4.9 |
+
+Changing continuous parameters (T, log Z, C/O, cloud-top pressure, radii,
+masses) does not trigger recompilation. Changing the static configuration, such
+as switching to a non-isothermal profile or enabling Mie scattering, does
+trigger a one-off recompile of a few seconds.
+
+![benchmark](results/benchmark.png)
+
+## Outputs (`results/`)
+
+- `summary.json`: all timings and environment info
+- `params_and_times.csv`: parameters and wall time for each spectrum
+- `benchmark.png`: the spectra (binned to R = 100 for display) and timings
+- `spectra.npz`: full-resolution depths (100 × 100,213, float32), wavelengths,
+  timings and parameters. It is 27 MB, so it is git-ignored; regenerate it
+  with the command above.

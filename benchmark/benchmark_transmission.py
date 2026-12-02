@@ -41,8 +41,8 @@ RANGES = {
 
 def draw_params(rng):
     p = {k: float(rng.uniform(*v)) for k, v in RANGES.items()}
-    cloudy = rng.random() < 0.5
-    p["cloudtop_pressure"] = 10 ** p.pop("log_P_cloud") if cloudy else np.inf
+    log_P_cloud = p.pop("log_P_cloud")
+    p["cloudtop_pressure"] = 10 ** log_P_cloud if rng.random() < 0.5 else np.inf
     return p
 
 
@@ -73,9 +73,17 @@ def main():
     ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default=str(Path(__file__).parent / "results"))
+    ap.add_argument("--plot-only", action="store_true",
+                    help="redraw the figure from saved results in --out")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    if args.plot_only:
+        d = np.load(out / "spectra.npz")
+        summary = json.loads((out / "summary.json").read_text())
+        make_plot(d["wavelengths_m"], d["depths"], d["T_eq"], d["times_s"],
+                  summary, out / "benchmark.png")
+        return
     rng = np.random.default_rng(args.seed)
 
     print(f"PLATON {platon.__version__} | JAX {jax.__version__} | "
@@ -237,11 +245,11 @@ def make_plot(wl, spectra, T_eq, times, summary, path):
     fig.text(0.01, 0.005,
              f"PLATON {summary['platon_version']} · JAX {summary['jax_version']} "
              f"on {summary['n_cpus']}-core CPU ({summary['cpu']}) · "
-             f"{summary['n_wavelengths']:,} native wavelengths. One-time: "
+             f"{summary['n_wavelengths']:,} native wavelengths.\nOne-time costs: "
              f"calculator setup {one['construct_calculator']:.0f} s, "
              f"first call incl. JIT {one['first_call_incl_jit']:.1f} s.",
              fontsize=8, color=INK2)
-    fig.tight_layout(rect=(0, 0.025, 1, 1))
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(path, dpi=150, facecolor="white")
     print(f"plot saved to {path}")
 
