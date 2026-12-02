@@ -53,6 +53,31 @@ trigger a one-off recompile of a few seconds.
 
 ![benchmark](results/benchmark.png)
 
+## Cost vs. wavelength setup (`profile_configs.py`)
+
+The full 0.2–30 µm unbinned grid is PLATON's most expensive setup.
+`change_wavelength_bins()` restricts the calculation to wavelengths inside the
+bins, and `downsample` thins the opacity grid. Median of 20 random spectra
+each, same machine:
+
+| Configuration | Wavelength points | ms / spectrum |
+|---|---:|---:|
+| Full grid 0.2–30 µm, unbinned (benchmark above) | 100,213 | 677 |
+| NIRSpec PRISM-like 0.6–5.3 µm, R = 100 bins | 43,400 | 299 |
+| NIRCam-like 2.45–5.0 µm, R = 100 bins | 14,200 | 94 |
+| WFC3 G141-like 1.12–1.65 µm, 20 bins | 7,749 | 59 |
+| Full grid, `downsample=10` | 10,022 | 66 |
+| NIRSpec PRISM-like, `downsample=10` | 4,340 | 32 |
+| WFC3 G141-like, `downsample=10` | 775 | 6 |
+
+- Cost is almost linear in the number of wavelength points, at about 7 µs per
+  point on this CPU. Host-side input preparation takes about 0.2 ms; the rest
+  is the JIT-compiled JAX core.
+- Core scaling (NIRCam-like setup): 173 ms on 1 core, 90 ms on 2, 94 ms on 4.
+  On this VM, going past 2 cores gives no further speedup.
+- At about 7 µs per point, 14 ms per forward model on this CPU would mean
+  roughly 2,000 wavelength points.
+
 ## Outputs (`results/`)
 
 - `summary.json`: all timings and environment info

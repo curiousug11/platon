@@ -1,0 +1,65 @@
+[
+  {
+    "config": "Full grid 0.2-30 um, unbinned",
+    "downsample": 1,
+    "n_bins": 0,
+    "n_lambda": 100213,
+    "median_ms": 676.9,
+    "prep_ms": 0.2,
+    "core_ms": 676.0
+  },
+  {
+    "config": "NIRSpec PRISM-like 0.6-5.3 um, R=100 bins",
+    "downsample": 1,
+    "n_bins": 217,
+    "n_lambda": 43400,
+    "median_ms": 299.4,
+    "prep_ms": 0.2,
+    "core_ms": 298.9
+  },
+  {
+    "config": "NIRCam-like 2.45-5.0 um, R=100 bins",
+    "downsample": 1,
+    "n_bins": 71,
+    "n_lambda": 14200,
+    "median_ms": 94.3,
+    "prep_ms": 0.2,
+    "core_ms": 93.8
+  },
+  {
+    "config": "WFC3 G141-like 1.12-1.65 um, 20 bins",
+    "downsample": 1,
+    "n_bins": 20,
+    "n_lambda": 7749,
+    "median_ms": 58.7,
+    "prep_ms": 0.2,
+    "core_ms": 58.2
+  },
+  {
+    "config": "Full grid, downsample=10",
+    "downsample": 10,
+    "n_bins": 0,
+    "n_lambda": 10022,
+    "median_ms": 65.8,
+    "prep_ms": 0.2,
+    "core_ms": 65.3
+  },
+  {
+    "config": "NIRSpec PRISM-like, downsample=10",
+    "downsample": 10,
+    "n_bins": 217,
+    "n_lambda": 4340,
+    "median_ms": 32.0,
+    "prep_ms": 0.2,
+    "core_ms": 31.5
+  },
+  {
+    "config": "WFC3 G141-like, downsample=10",
+    "downsample": 10,
+    "n_bins": 20,
+    "n_lambda": 775,
+    "median_ms": 6.0,
+    "prep_ms": 0.1,
+    "core_ms": 5.7
+  }
+]
