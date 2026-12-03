@@ -1,0 +1,56 @@
+[
+  {
+    "chemistry": "equilibrium chemistry",
+    "cores": 1,
+    "n_lambda": 37800,
+    "n_bins": 189,
+    "median_ms": 454.2,
+    "core_ms": 453.7,
+    "us_per_point": 12.02
+  },
+  {
+    "chemistry": "free chemistry",
+    "cores": 1,
+    "n_lambda": 37800,
+    "n_bins": 189,
+    "median_ms": 435.3,
+    "core_ms": 434.7,
+    "us_per_point": 11.52
+  },
+  {
+    "chemistry": "equilibrium chemistry",
+    "cores": 2,
+    "n_lambda": 37800,
+    "n_bins": 189,
+    "median_ms": 237.1,
+    "core_ms": 236.6,
+    "us_per_point": 6.27
+  },
+  {
+    "chemistry": "free chemistry",
+    "cores": 2,
+    "n_lambda": 37800,
+    "n_bins": 189,
+    "median_ms": 232.0,
+    "core_ms": 231.4,
+    "us_per_point": 6.14
+  },
+  {
+    "chemistry": "equilibrium chemistry",
+    "cores": 4,
+    "n_lambda": 37800,
+    "n_bins": 189,
+    "median_ms": 238.6,
+    "core_ms": 238.1,
+    "us_per_point": 6.31
+  },
+  {
+    "chemistry": "free chemistry",
+    "cores": 4,
+    "n_lambda": 37800,
+    "n_bins": 189,
+    "median_ms": 239.4,
+    "core_ms": 238.2,
+    "us_per_point": 6.33
+  }
+]

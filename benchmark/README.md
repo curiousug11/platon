@@ -78,6 +78,53 @@ each, same machine:
 - At about 7 µs per point, 14 ms per forward model on this CPU would mean
   roughly 2,000 wavelength points.
 
+## Comparison with the PLATON 7 paper (`paper_config.py`)
+
+The paper ([arXiv:2611.26680](https://arxiv.org/html/2611.26680v1), "State of
+the field") reports 14 ms per forward model on CPU and 0.35 ms on GPU. Its
+setup:
+
+- **What is timed:** "total wall clock time divided by the total number of
+  forward models, after discarding the initialization and 5000 forward models'
+  worth of burn-in". This is retrieval throughput and includes sampler
+  overhead, so the forward model alone takes at most 14 ms.
+- **Retrieval:** a free retrieval on TOI 6894b, 0.8–5.3 µm at R = 20k.
+- **Hardware:** AMD Ryzen 9 7950X3D, 45 GB RAM, RTX 5090. The CPU run used
+  "10 cores (the maximum that the memory allows for)".
+- **Not stated:** the number of layers (only "identical across all codes"),
+  the bin layout, the gas list and the T/P profile.
+
+`paper_config.py` builds the calculator the way `CombinedRetriever` does
+(default opacities, bins over the data range): R = 100 bins over 0.8–5.3 µm,
+which gives 37,800 native points, 100 layers and an isothermal profile.
+Median of 30 calls:
+
+| Cores on this VM | Free chemistry (ms) | Equilibrium chemistry (ms) |
+|---|---:|---:|
+| 1 | 435 | 454 |
+| 2 | 232 | 237 |
+| 4 | 239 | 239 |
+
+What accounts for the gap from 677 ms to the paper's 14 ms:
+
+1. **Wavelength range (about 2.8×):** 0.8–5.3 µm has 37,800 points instead
+   of 100,213, which brings this VM to about 235 ms.
+2. **Chemistry (none):** free and equilibrium chemistry cost the same. The
+   retriever loads all 14 default opacities either way, and unused species
+   are masked at run time, not skipped.
+3. **Layers (none, probably):** PLATON's default is 100 layers. Halving to 50
+   halves the time (130 ms), but the paper doesn't say it used fewer than 100.
+4. **Hardware (the remaining 17× or more, not reproducible here):** on this
+   4-vCPU VM the JAX forward model keeps only about 1.8 cores busy (CPU
+   time ÷ wall time) even with 4 available. Matrix-multiply tests show all 4
+   vCPUs are real cores, so the limit is in how XLA parallelises this
+   workload. Reaching 14 ms or less needs a machine at least 17× faster than
+   this VM on this workload, which can't be checked here.
+
+The GPU figure (0.35 ms) can't be checked here either, since this VM has no
+GPU. To compare directly, run `JAX_PLATFORMS=cpu python3 paper_config.py` on
+the target CPU, or `python3 paper_config.py` on a CUDA machine.
+
 ## Outputs (`results/`)
 
 - `summary.json`: all timings and environment info
